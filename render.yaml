@@ -1,0 +1,16 @@
+# Render.com blueprint. Push this repo and "New > Blueprint" to deploy.
+services:
+  - type: web
+    name: sqs-template-filler
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+    # Persist session/project files between deploys (optional, paid disks).
+    # disk:
+    #   name: data
+    #   mountPath: /opt/render/project/src/data
+    #   sizeGB: 1

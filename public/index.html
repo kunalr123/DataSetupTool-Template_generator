@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQS Template Filler</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>SQS Template Filler</h1>
+    <p class="tagline">Upload your SQS once. Fill every template level by level, with real parent IDs from the portal.</p>
+  </header>
+
+  <main>
+    <!-- STEP 0: Upload SQS -->
+    <section class="card" id="step-upload">
+      <h2><span class="num">1</span> Upload your SQS</h2>
+      <p>Choose your SQS Excel file. We detect the columns automatically.</p>
+      <input type="file" id="sqsFile" accept=".xlsx,.xls" />
+      <div class="row">
+        <button id="uploadBtn" class="primary">Upload &amp; analyze</button>
+        <span class="muted">or</span>
+        <label class="link" for="projectFile">resume a saved project</label>
+        <input type="file" id="projectFile" accept=".json" hidden />
+      </div>
+      <div id="uploadMsg" class="msg"></div>
+    </section>
+
+    <!-- STEP 0b: Config + detected columns -->
+    <section class="card hidden" id="step-config">
+      <h2><span class="num">2</span> Confirm details</h2>
+      <div class="grid">
+        <label>Campus name
+          <input type="text" id="campusName" placeholder="e.g. Amar Apex" />
+        </label>
+        <label>Country
+          <input type="text" id="country" />
+        </label>
+        <label>Time zone
+          <input type="text" id="timezone" value="Asia/Kolkata" />
+        </label>
+      </div>
+      <div id="columnMap" class="colmap"></div>
+      <div id="warnings" class="warnings"></div>
+      <button id="saveConfig" class="primary">Save &amp; continue</button>
+    </section>
+
+    <!-- Wizard -->
+    <section class="card hidden" id="wizard">
+      <h2><span class="num">3</span> Fill templates, level by level</h2>
+      <p class="muted">For each level: download the template &rarr; upload it to the portal &rarr; export the created
+        entities &rarr; bring the export back here. The next level then uses the real IDs.</p>
+      <div id="levels"></div>
+    </section>
+
+    <!-- Save project -->
+    <section class="card hidden" id="step-save">
+      <h2>Save your progress</h2>
+      <p class="muted">Download a project file to resume later (no account needed).</p>
+      <button id="downloadProject">Download project file</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

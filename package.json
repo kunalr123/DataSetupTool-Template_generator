@@ -1,0 +1,19 @@
+{
+  "name": "sqs-template-filler",
+  "version": "1.0.0",
+  "description": "Web tool that fills Campus/Building/Floor/Room/Equipment/Data point templates from an SQS file, level by level, resolving real parent IDs from portal exports.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^1.4.5-lts.1",
+    "xlsx": "^0.18.5"
+  }
+}
