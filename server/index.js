@@ -21,7 +21,7 @@ const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/
 
 // Rebuild entities from stored rows + config.
 function rebuild(session) {
-  const entities = buildEntities(session.rows, session.config);
+  const entities = buildEntities(session.rows, { ...session.config, sessionId: session.id });
   session.entities = entities;
   return entities;
 }
@@ -34,7 +34,7 @@ function summary(session) {
     config: session.config,
     mapping: session.mapping,
     counts: {
-      campus: e.campus ? 1 : 0,
+      campus: (e.campuses || []).length,
       building: (e.buildings || []).length,
       floor: (e.floors || []).length,
       room: (e.rooms || []).length,

@@ -20,7 +20,7 @@ const LEVELS = [
 ];
 
 const FIELD_LABELS = {
-  Country: 'Country', Building: 'Building', Floor: 'Floor', Room: 'Room',
+  Campus: 'Campus', Country: 'Country', Building: 'Building', Floor: 'Floor', Room: 'Room',
   MainMeter: 'Main meter name', Sub1Meter: 'Sub1 meter name', Sub2Meter: 'Sub2 meter name',
   ObjectName: 'Object / data point name', Description: 'Description',
   ConsumptionGroup: 'Consumption group', Unit: 'Unit', Tags: 'Tags',

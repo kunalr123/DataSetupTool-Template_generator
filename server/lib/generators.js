@@ -49,13 +49,12 @@ function lookup(map, name, level, errors) {
 }
 
 function generateCampus(entities) {
-  const c = entities.campus;
-  return [{
+  return entities.campuses.map((c) => ({
     'Operation*': 'CREATE',
     'Campus ID*': c.tempId,
     'Name*': c.name,
     'Country*': c.country,
-  }];
+  }));
 }
 
 function generateBuilding(entities, resolved, errors) {

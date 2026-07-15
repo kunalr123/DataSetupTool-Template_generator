@@ -26,7 +26,7 @@ async function main() {
   // 2. config
   r = await fetch(`${BASE}/api/session/${sid}/config`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ config: { campusName: 'Amar Apex', country: 'India', timezone: 'Asia/Kolkata' } }),
+    body: JSON.stringify({ config: { campusName: 'NA', country: 'India', timezone: 'Asia/Kolkata' } }),
   });
   console.log('2. config', r.status);
 

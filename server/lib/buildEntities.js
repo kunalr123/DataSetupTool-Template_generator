@@ -24,6 +24,19 @@ const floorLevel = (name) => {
 
 const pad = (n) => String(n).padStart(3, '0');
 
+/**
+ * Short, stable, base36 hash of a string. Used to salt temp IDs so two
+ * sessions never collide even when the raw session ids share a prefix
+ * (hashing the whole string, not just slicing the start, avoids that).
+ */
+function shortHash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h).toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
+}
+
 /** Ensure unique `name` within a list; append a suffix when needed. */
 function dedupeNames(items, warnings, levelLabel) {
   const seen = new Set();
@@ -49,23 +62,49 @@ function buildEntities(rows, config) {
   const cfg = config || {};
   const warnings = [];
 
+  // A session's generated temp IDs only need to be unique WITHIN that
+  // session's own templates, but since customers commonly run this tool
+  // across several SQS uploads against the SAME portal partition (e.g. one
+  // building today, another next week), plain sequential IDs like "CAMP001"
+  // would collide with entities already created by an earlier session and
+  // the portal import fails with "ID already exists". Salting the IDs with
+  // a short session-specific tag keeps them unique across sessions while
+  // staying stable (and human-scannable) within a single session.
+  const idSeed = cfg.sessionId ? shortHash(String(cfg.sessionId)) : '';
+
   const country = cfg.country || (rows[0] && rows[0].Country) || '';
   const timezone = cfg.timezone || 'Asia/Kolkata';
 
   // ---- Buildings (unique by name) ----
   const buildingNames = [...new Set(rows.map((r) => r.Building).filter(Boolean))];
-  const campusName = cfg.campusName || buildingNames[0] || 'Campus';
+  const defaultCampusName = cfg.campusName || buildingNames[0] || 'Campus';
+
+  // A SQS may optionally carry a "Campus" column (forward-filled like
+  // Building/Floor/Room) so a single upload can describe several campuses.
+  // Without that column, everything falls back to one campus (as before),
+  // using the config override / first building name.
+  const buildingCampus = new Map(); // buildingName -> campus name
+  for (const r of rows) {
+    if (!r.Building || buildingCampus.has(r.Building)) continue;
+    buildingCampus.set(r.Building, r.Campus || defaultCampusName);
+  }
 
   const buildings = buildingNames.map((name, i) => ({
-    tempId: 'BLDG' + pad(i + 1),
+    tempId: 'BLDG' + idSeed + pad(i + 1),
     name,
     country,
     timezone,
-    parentCampusName: campusName,
+    parentCampusName: buildingCampus.get(name) || defaultCampusName,
   }));
 
-  // ---- Campus (single, groups all buildings) ----
-  const campus = { tempId: 'CAMP001', name: campusName, country };
+  // ---- Campuses (one per distinct name referenced by a building) ----
+  const campusNames = [...new Set(buildingNames.map((name) => buildingCampus.get(name) || defaultCampusName))];
+  if (campusNames.length === 0) campusNames.push(defaultCampusName);
+  const campuses = campusNames.map((name, i) => ({
+    tempId: 'CAMP' + idSeed + pad(i + 1),
+    name,
+    country,
+  }));
 
   // ---- Floors (unique building+floor) ----
   const floors = [];
@@ -76,7 +115,7 @@ function buildEntities(rows, config) {
     const k = floorKey(r.Building, r.Floor);
     if (floorByKey.has(k)) continue;
     const ent = {
-      tempId: 'FLOOR' + pad(floors.length + 1),
+      tempId: 'FLOOR' + idSeed + pad(floors.length + 1),
       name: r.Floor,
       level: floorLevel(r.Floor),
       parentBuildingName: r.Building,
@@ -97,7 +136,7 @@ function buildEntities(rows, config) {
     if (roomByKey.has(k)) continue;
     const floorEnt = floorByKey.get(floorKey(r.Building, r.Floor));
     const ent = {
-      tempId: 'ROOM' + pad(rooms.length + 1),
+      tempId: 'ROOM' + idSeed + pad(rooms.length + 1),
       name: r.Room,
       parentFloorName: floorEnt ? floorEnt.name : r.Floor, // FINAL floor name
       disambiguator: r.Floor,
@@ -125,7 +164,7 @@ function buildEntities(rows, config) {
       parentName = floorEnt ? floorEnt.name : r.Floor;
     }
     equipment.push({
-      tempId: 'EQ' + pad(equipment.length + 1),
+      tempId: 'EQ' + idSeed + pad(equipment.length + 1),
       name,
       parentType, // Building | Floor | Room
       parentName, // FINAL parent name
@@ -144,7 +183,7 @@ function buildEntities(rows, config) {
   const dataPoints = [];
   const dpSeen = new Set();
   for (const r of rows) {
-    const name = r.ObjectName;
+    const name = r.ObjectName;   // obejct name is a data point
     if (!name || dpSeen.has(name)) continue;
     dpSeen.add(name);
     dataPoints.push({
@@ -156,7 +195,7 @@ function buildEntities(rows, config) {
     });
   }
 
-  return { campus, buildings, floors, rooms, equipment, dataPoints, warnings, country, timezone };
+  return { campuses, buildings, floors, rooms, equipment, dataPoints, warnings, country, timezone };
 }
 
 module.exports = { buildEntities, floorLevel };

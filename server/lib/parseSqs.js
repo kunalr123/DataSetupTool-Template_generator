@@ -14,6 +14,7 @@ const XLSX = require('xlsx');
 
 // Canonical fields the rest of the tool relies on, with header synonyms.
 const FIELD_SYNONYMS = {
+  Campus: ['campus', 'site', 'sitename', 'campusname'],
   Country: ['country'],
   Building: ['building', 'bldg', 'buildingname'],
   Floor: ['floor', 'level', 'floorname'],
@@ -29,7 +30,8 @@ const FIELD_SYNONYMS = {
 };
 
 // Hierarchy columns that should be forward-filled down the sheet.
-const FORWARD_FILL = ['Country', 'Building', 'Floor', 'Room'];
+// Campus is optional -- present only when the SQS distinguishes multiple campuses.
+const FORWARD_FILL = ['Campus', 'Country', 'Building', 'Floor', 'Room'];
 
 const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -103,7 +105,7 @@ function parseSqs(buffer, overrideMapping) {
     fieldCol[field] = header != null && colIndex[header] !== undefined ? colIndex[header] : -1;
   }
 
-  const ff = { Country: '', Building: '', Floor: '', Room: '' };
+  const ff = { Campus: '', Country: '', Building: '', Floor: '', Room: '' };
   const rows = [];
   for (let i = headerRowIndex + 1; i < grid.length; i++) {
     const r = grid[i];
@@ -119,6 +121,7 @@ function parseSqs(buffer, overrideMapping) {
     }
 
     const obj = {
+      Campus: ff.Campus,
       Country: ff.Country,
       Building: ff.Building,
       Floor: ff.Floor,
