@@ -1,6 +1,6 @@
 'use strict';
 
-/* SQS Template Filler — front-end wizard logic. */
+/* DataSetup Tool — front-end wizard logic. */
 
 const state = {
   sessionId: null,

@@ -1,5 +1,5 @@
 {
-  "name": "sqs-template-filler",
+  "name": "datasetup-tool",
   "version": "1.0.0",
   "description": "Web tool that fills Campus/Building/Floor/Room/Equipment/Data point templates from an SQS file, level by level, resolving real parent IDs from portal exports.",
   "main": "server/index.js",

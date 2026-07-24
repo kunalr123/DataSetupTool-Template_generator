@@ -1,4 +1,4 @@
-# SQS Template Filler
+# DataSetup Tool
 
 A web tool that turns a single **SQS** spreadsheet into the platform's
 Campus / Building / Floor / Room / Equipment / Data point templates — filling

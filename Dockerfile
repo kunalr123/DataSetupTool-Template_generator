@@ -1,4 +1,4 @@
-# Lightweight container for the SQS Template Filler web app.
+# Lightweight container for the DataSetup Tool web app.
 FROM node:20-alpine
 
 WORKDIR /app
